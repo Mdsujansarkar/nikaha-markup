@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বায়োডাটা - অর্ধেকদীন</title>
+
+    <!-- Tailwind CSS (Local) -->
+    <link rel="stylesheet" href="/output.css">
+
+    <!-- Alpine.js (Local) -->
+    <script defer src="/node_modules/alpinejs/dist/cdn.min.js"></script>
+
+    <!-- Google Fonts for Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+        }
+        .photo-upload {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .section-card {
+            transition: all 0.3s ease;
+        }
+        .section-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="profileApp()">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b sticky top-0 z-40">
+        <div class="px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <!-- Back Button -->
+                <button onclick="history.back()" class="text-gray-600 hover:text-green-600">
+                    <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                </button>
+
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">অ</span>
+                    </div>
+                    <span class="text-xl font-bold text-green-700">অর্ধেকদীন</span>
+                </div>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-600">প্রোফাইল ID: #8046</span>
+                <button class="text-gray-600 hover:text-green-600">
+                    <i data-lucide="settings" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="bg-white border-b">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-gray-700">প্রোফাইল সম্পূর্ণতা</span>
+                <span class="text-sm text-gray-600" x-text="completionPercentage + '%'">65%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-500"
+                     :style="`width: ${completionPercentage}%`"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-6xl mx-auto px-4 py-6">
+
+        <!-- Save Button Bar -->
+        <div class="bg-white rounded-lg shadow-sm p-4 mb-6 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="save" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm text-gray-600">সব পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে</span>
+            </div>
+            <div class="flex space-x-3">
+                <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    পূর্বাবস্থায় ফিরুন
+                </button>
+                <button @click="saveProfile" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>সংরক্ষণ করুন</span>
+                </button>
+            </div>
+        </div>
+
+        <form @submit.prevent="saveProfile" class="space-y-6">
+
+            <!-- 1. আমার সম্পর্কে (About Me) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="user" class="w-5 h-5 mr-2 text-green-600"></i>
+                        আমার সম্পর্কে
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পূর্ণ নাম *</label>
+                            <input type="text" x-model="profile.fullName" required
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="আপনার পূর্ণ নাম লিখুন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বয়স *</label>
+                            <input type="number" x-model="profile.age" required min="18" max="80"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="আপনার বয়স">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">লিঙ্গ *</label>
+                            <select x-model="profile.gender" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="male">পুরুষ</option>
+                                <option value="female">নারী</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">উচ্চতা *</label>
+                            <select x-model="profile.height" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="4'0\"">৪'০"</option>
+                                <option value="4'1\"">৪'১"</option>
+                                <option value="4'2\"">৪'২"</option>
+                                <option value="4'3\"">৪'৩"</option>
+                                <option value="4'4\"">৪'৪"</option>
+                                <option value="4'5\"">৪'৫"</option>
+                                <option value="4'6\"">৪'৬"</option>
+                                <option value="4'7\"">৪'৭"</option>
+                                <option value="4'8\"">৪'৮"</option>
+                                <option value="4'9\"">৪'৯"</option>
+                                <option value="4'10\"">৪'১০"</option>
+                                <option value="4'11\"">৪'১১"</option>
+                                <option value="5'0\"">৫'০"</option>
+                                <option value="5'1\"">৫'১"</option>
+                                <option value="5'2\"">৫'২"</option>
+                                <option value="5'3\"">৫'৩"</option>
+                                <option value="5'4\"">৫'৪"</option>
+                                <option value="5'5\"">৫'৫"</option>
+                                <option value="5'6\"">৫'৬"</option>
+                                <option value="5'7\"">৫'৭"</option>
+                                <option value="5'8\"">৫'৮"</option>
+                                <option value="5'9\"">৫'৯"</option>
+                                <option value="5'10\"">৫'১০"</option>
+                                <option value="5'11\"">৫'১১"</option>
+                                <option value="6'0\"">৬'০"</option>
+                                <option value="6'1\"">৬'১"</option>
+                                <option value="6'2\"">৬'২"</option>
+                                <option value="6'3\"">৬'৩"</option>
+                                <option value="6'4\"">৬'৪"</option>
+                                <option value="6'5\"">৬'৫"</option>
+                                <option value="6'6\"+">৬'৬"+</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ওজন (কেজি) *</label>
+                            <input type="number" x-model="profile.weight" required min="30" max="150"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="আপনার ওজন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">গায়ের রং *</label>
+                            <select x-model="profile.complexion" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="very_fair">খুব ফর্সা</option>
+                                <option value="fair">ফর্সা</option>
+                                <option value="medium">মাঝারি</option>
+                                <option value="dark">কালো</option>
+                                <option value="very_dark">খুব কালো</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">শারীরিক অবস্থা *</label>
+                            <select x-model="profile.bodyType" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="slim">পাতলা</option>
+                                <option value="average">মাঝারি</option>
+                                <option value="athletic">সুগঠিত</option>
+                                <option value="heavy">ভারী</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">রক্তের গ্রুপ</label>
+                            <select x-model="profile.bloodGroup"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">অক্ষমতা আছে কি?</label>
+                            <select x-model="profile.disability"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="no">না</option>
+                                <option value="yes">হ্যাঁ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">নিজের সম্পর্কে বিস্তারিত</label>
+                        <textarea x-model="profile.aboutMe" rows="4"
+                                  class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                  placeholder="আপনার সম্পর্কে বিস্তারিত লিখুন..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. ছবি সমূহ (Photos) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="camera" class="w-5 h-5 mr-2 text-green-600"></i>
+                        ছবি সমূহ
+                        <span class="ml-2 text-sm text-gray-500">(সর্বোচ্চ ৬টি)</span>
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <template x-for="(photo, index) in profile.photos" :key="index">
+                            <div class="relative group">
+                                <div class="aspect-square rounded-lg overflow-hidden bg-gray-100">
+                                    <img :src="photo.url" alt="Profile photo"
+                                         class="w-full h-full object-cover">
+                                </div>
+                                <div class="absolute inset-0 bg-black bg-opacity-50 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <button type="button" @click="removePhoto(index)"
+                                            class="text-white hover:text-red-400">
+                                        <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                                <div x-show="photo.isPrimary"
+                                     class="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded">
+                                    প্রধান
+                                </div>
+                            </div>
+                        </template>
+
+                        <div x-show="profile.photos.length < 6"
+                             class="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:border-green-500 hover:bg-green-50"
+                             @click="$refs.fileInput.click()">
+                            <div class="text-center">
+                                <i data-lucide="plus" class="w-8 h-8 text-gray-400 mx-auto mb-2"></i>
+                                <span class="text-sm text-gray-500">ছবি যোগ করুন</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="file" x-ref="fileInput" multiple accept="image/*" class="hidden" @change="handlePhotoUpload">
+
+                    <div class="mt-4 p-4 bg-blue-50 rounded-lg">
+                        <p class="text-sm text-blue-800">
+                            <i data-lucide="info" class="w-4 h-4 inline mr-1"></i>
+                            স্পষ্ট এবং সাম্প্রতিক ছবি আপলোড করুন। ছবি দেখে ম্যাচ পাওয়ার সম্ভাবনা ৩ গুণ বেড়ে যায়।
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. শিক্ষা ও পেশা (Education & Career) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="graduation-cap" class="w-5 h-5 mr-2 text-green-600"></i>
+                        শিক্ষা ও পেশা
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">শিক্ষাগত যোগ্যতা *</label>
+                            <select x-model="profile.education.educationLevel" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="ssc">এসএসসি</option>
+                                <option value="hsc">এইচএসসি</option>
+                                <option value="diploma">ডিপ্লোমা</option>
+                                <option value="bachelor">স্নাতক</option>
+                                <option value="masters">স্নাতকোত্তর</option>
+                                <option value="phd">পিএইচডি</option>
+                                <option value="others">অন্যান্য</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বিষয়</label>
+                            <input type="text" x-model="profile.education.subject"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="আপনার বিষয় লিখুন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">শিক্ষা প্রতিষ্ঠান</label>
+                            <input type="text" x-model="profile.education.institution"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="শিক্ষা প্রতিষ্ঠানের নাম">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পাসের বছর</label>
+                            <input type="text" x-model="profile.education.passingYear"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="যেমন: ২০২০">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পেশা *</label>
+                            <select x-model="profile.career.occupation" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="government_service">সরকারি চাকরি</option>
+                                <option value="private_service">বেসরকারি চাকরি</option>
+                                <option value="business">ব্যবসা</option>
+                                <option value="doctor">ডাক্তার</option>
+                                <option value="engineer">প্রকৌশলী</option>
+                                <option value="teacher">শিক্ষক</option>
+                                <option value="lawyer">আইনজীবী</option>
+                                <option value="banker">ব্যাংকার</option>
+                                <option value="software_engineer">সফটওয়্যার ইঞ্জিনিয়ার</option>
+                                <option value="student">ছাত্র/ছাত্রী</option>
+                                <option value="homemaker">গৃহিণী</option>
+                                <option value="others">অন্যান্য</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">প্রতিষ্ঠানের নাম</label>
+                            <input type="text" x-model="profile.career.company"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="প্রতিষ্ঠানের নাম">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">মাসিক আয় (টাকা)</label>
+                            <select x-model="profile.career.income"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="below_15000">১৫,০০০ এর নিচে</option>
+                                <option value="15000_25000">১৫,০০০ - ২৫,০০০</option>
+                                <option value="25000_40000">২৫,০০০ - ৪০,০০০</option>
+                                <option value="40000_60000">৪০,০০০ - ৬০,০০০</option>
+                                <option value="60000_80000">৬০,০০০ - ৮০,০০০</option>
+                                <option value="80000_100000">৮০,০০০ - ১,০০,০০০</option>
+                                <option value="100000_150000">১,০০,০০০ - ১,৫০,০০০</option>
+                                <option value="150000_200000">১,৫০,০০০ - ২,০০,০০০</option>
+                                <option value="above_200000">২,০০,০০০ এর উপরে</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">কর্মস্থল</label>
+                            <input type="text" x-model="profile.career.workplace"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="কর্মস্থলের নাম">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. পরিবারের তথ্য (Family Information) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="users" class="w-5 h-5 mr-2 text-green-600"></i>
+                        পরিবারের তথ্য
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পিতার নাম</label>
+                            <input type="text" x-model="profile.family.fatherName"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="পিতার নাম লিখুন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">মাতার নাম</label>
+                            <input type="text" x-model="profile.family.motherName"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="মাতার নাম লিখুন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পিতার পেশা</label>
+                            <select x-model="profile.family.fatherOccupation"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="government_service">সরকারি চাকরি</option>
+                                <option value="private_service">বেসরকারি চাকরি</option>
+                                <option value="business">ব্যবসা</option>
+                                <option value="farmer">কৃষক</option>
+                                <option value="teacher">শিক্ষক</option>
+                                <option value="doctor">ডাক্তার</option>
+                                <option value="engineer">প্রকৌশলী</option>
+                                <option value="retired">অবসরপ্রাপ্ত</option>
+                                <option value="deceased">মৃত</option>
+                                <option value="others">অন্যান্য</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">মাতার পেশা</label>
+                            <select x-model="profile.family.motherOccupation"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="homemaker">গৃহিণী</option>
+                                <option value="government_service">সরকারি চাকরি</option>
+                                <option value="private_service">বেসরকারি চাকরি</option>
+                                <option value="business">ব্যবসা</option>
+                                <option value="teacher">শিক্ষক</option>
+                                <option value="doctor">ডাক্তার</option>
+                                <option value="retired">অবসরপ্রাপ্ত</option>
+                                <option value="deceased">মৃত</option>
+                                <option value="others">অন্যান্য</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ভাই সংখ্যা</label>
+                            <div class="flex space-x-2">
+                                <input type="number" x-model="profile.family.brothers.married" min="0" max="10"
+                                       class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       placeholder="বিবাহিত">
+                                <input type="number" x-model="profile.family.brothers.unmarried" min="0" max="10"
+                                       class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       placeholder="অবিবাহিত">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বোন সংখ্যা</label>
+                            <div class="flex space-x-2">
+                                <input type="number" x-model="profile.family.sisters.married" min="0" max="10"
+                                       class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       placeholder="বিবাহিত">
+                                <input type="number" x-model="profile.family.sisters.unmarried" min="0" max="10"
+                                       class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       placeholder="অবিবাহিত">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পারিবারিক আয়তন</label>
+                            <select x-model="profile.family.familyType"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="small">ছোট</option>
+                                <option value="medium">মাঝারি</option>
+                                <option value="large">বড়</option>
+                                <option value="joint">যৌথ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পারিবারিক মর্যাদা</label>
+                            <select x-model="profile.family.familyStatus"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="lower_class">নিম্নবিত্ত</option>
+                                <option value="middle_class">মধ্যবিত্ত</option>
+                                <option value="upper_middle_class">উচ্চ মধ্যবিত্ত</option>
+                                <option value="upper_class">উচ্চবিত্ত</option>
+                                <option value="rich">ধনী</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ধর্মীয় অনুশাসন</label>
+                            <select x-model="profile.family.religiousValue"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="highly_religious">অত্যন্ত ধার্মিক</option>
+                                <option value="religious">ধার্মিক</option>
+                                <option value="moderate">মাঝারি</option>
+                                <option value="liberal">উদার</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">পারিবারিক বিবরণ</label>
+                        <textarea x-model="profile.family.aboutFamily" rows="3"
+                                  class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                  placeholder="আপনার পরিবার সম্পর্কে বিস্তারিত লিখুন..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. ঠিকানা (Address) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="map-pin" class="w-5 h-5 mr-2 text-green-600"></i>
+                        ঠিকানা
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বর্তমান ঠিকানা *</label>
+                            <textarea x-model="profile.address.currentAddress" rows="2" required
+                                      class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                      placeholder="বর্তমান ঠিকানা লিখুন"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">স্থায়ী ঠিকানা *</label>
+                            <textarea x-model="profile.address.permanentAddress" rows="2" required
+                                      class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                      placeholder="স্থায়ী ঠিকানা লিখুন"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বিভাগ *</label>
+                            <select x-model="profile.address.division" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="dhaka">ঢাকা</option>
+                                <option value="chattogram">চট্টগ্রাম</option>
+                                <option value="rajshahi">রাজশাহী</option>
+                                <option value="khulna">খুলনা</option>
+                                <option value="sylhet">সিলেট</option>
+                                <option value="barishal">বরিশাল</option>
+                                <option value="rangpur">রংপুর</option>
+                                <option value="mymensingh">ময়মনসিংহ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">জেলা *</label>
+                            <select x-model="profile.address.district" required
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <!-- Districts will be loaded based on division -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">থানা/উপজেলা</label>
+                            <input type="text" x-model="profile.address.thana"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="থানা/উপজেলা লিখুন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পোস্ট অফিস</label>
+                            <input type="text" x-model="profile.address.postOffice"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="পোস্ট অফিস লিখুন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পোস্ট কোড</label>
+                            <input type="text" x-model="profile.address.postalCode"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="পোস্ট কোড লিখুন">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.address.sameAsCurrent" class="rounded text-green-600">
+                                <span class="text-sm text-gray-700">স্থায়ী ঠিকানা বর্তমান ঠিকানার অনুরূপ</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. যোগাযোগের তথ্য (Contact Information) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="phone" class="w-5 h-5 mr-2 text-green-600"></i>
+                        যোগাযোগের তথ্য
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">মোবাইল নম্বর *</label>
+                            <input type="tel" x-model="profile.contact.mobile" required pattern="01[3-9][0-9]{8}"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="০১ দিয়ে শুরু করে মোবাইল নম্বর লিখুন">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বিকল্প মোবাইল নম্বর</label>
+                            <input type="tel" x-model="profile.contact.alternativeMobile" pattern="01[3-9][0-9]{8}"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="বিকল্প মোবাইল নম্বর">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ইমেইল ঠিকানা</label>
+                            <input type="email" x-model="profile.contact.email"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="আপনার ইমেইল ঠিকানা">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">যোগাযোগের পছন্দ</label>
+                            <select x-model="profile.contact.preferredContact"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">নির্বাচন করুন</option>
+                                <option value="mobile">মোবাইল</option>
+                                <option value="email">ইমেইল</option>
+                                <option value="both">উভয়ই</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">যোগাযোগের সময়</label>
+                            <input type="text" x-model="profile.contact.preferredTime"
+                                   class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="যেমন: সকাল ১০টা - রাত ৮টা">
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-yellow-50 rounded-lg">
+                        <p class="text-sm text-yellow-800">
+                            <i data-lucide="shield" class="w-4 h-4 inline mr-1"></i>
+                            আপনার ব্যক্তিগত তথ্য সম্পূর্ণ নিরাপদে সংরক্ষিত থাকবে। আমরা আপনার তথ্য তৃতীয় পক্ষের কাছে প্রকাশ করবো না।
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. জীবনসঙ্গীর পছন্দ (Partner Preferences) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="heart" class="w-5 h-5 mr-2 text-green-600"></i>
+                        জীবনসঙ্গীর পছন্দ
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বয়সের সীমা</label>
+                            <div class="flex space-x-2">
+                                <input type="number" x-model="profile.partnerPreferences.minAge" min="18" max="80"
+                                       class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       placeholder="নূন্যতম">
+                                <input type="number" x-model="profile.partnerPreferences.maxAge" min="18" max="80"
+                                       class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       placeholder="সর্বোচ্চ">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">উচ্চতার সীমা</label>
+                            <div class="flex space-x-2">
+                                <select x-model="profile.partnerPreferences.minHeight"
+                                        class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">নূন্যতম</option>
+                                    <option value="4'0\"">৪'০"</option>
+                                    <option value="4'6\"">৪'৬"</option>
+                                    <option value="4'9\"">৪'৯"</option>
+                                    <option value="5'0\"">৫'০"</option>
+                                    <option value="5'2\"">৫'২"</option>
+                                    <option value="5'4\"">৫'৪"</option>
+                                    <option value="5'6\"">৫'৬"</option>
+                                    <option value="5'8\"">৫'৮"</option>
+                                </select>
+                                <select x-model="profile.partnerPreferences.maxHeight"
+                                        class="form-input w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="">সর্বোচ্চ</option>
+                                    <option value="5'4\"">৫'৪"</option>
+                                    <option value="5'6\"">৫'৬"</option>
+                                    <option value="5'8\"">৫'৮"</option>
+                                    <option value="5'10\"">৫'১০"</option>
+                                    <option value="6'0\"">৬'০"</option>
+                                    <option value="6'2\"">৬'২"</option>
+                                    <option value="6'4\"">৬'৪"</option>
+                                    <option value="6'6\"+">৬'৬"+</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বৈবাহিক অবস্থা</label>
+                            <select x-model="profile.partnerPreferences.maritalStatus"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">কোনো পছন্দ নেই</option>
+                                <option value="unmarried">অবিবাহিত</option>
+                                <option value="divorced">তালাকপ্রাপ্ত</option>
+                                <option value="widowed">বিধবা/বিপত্নীক</option>
+                                <option value="any">যেকোনো</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">শিক্ষাগত যোগ্যতা</label>
+                            <select x-model="profile.partnerPreferences.education"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">কোনো পছন্দ নেই</option>
+                                <option value="hsc_plus">এইচএসসি বা উর্ধ্ব</option>
+                                <option value="bachelor_plus">স্নাতক বা উর্ধ্ব</option>
+                                <option value="masters_plus">স্নাতকোত্তর বা উর্ধ্ব</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পেশা</label>
+                            <select x-model="profile.partnerPreferences.occupation"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">কোনো পছন্দ নেই</option>
+                                <option value="government_service">সরকারি চাকরি</option>
+                                <option value="private_service">বেসরকারি চাকরি</option>
+                                <option value="business">ব্যবসা</option>
+                                <option value="professional">পেশাজীবী</option>
+                                <option value="any">যেকোনো</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">পারিবারিক আয়তন</label>
+                            <select x-model="profile.partnerPreferences.familyType"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">কোনো পছন্দ নেই</option>
+                                <option value="small">ছোট</option>
+                                <option value="medium">মাঝারি</option>
+                                <option value="any">যেকোনো</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">বাসস্থান</label>
+                            <select x-model="profile.partnerPreferences.residence"
+                                    class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">কোনো পছন্দ নেই</option>
+                                <option value="bangladesh">বাংলাদেশ</option>
+                                <option value="abroad">বিদেশ</option>
+                                <option value="any">যেকোনো</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">অন্যান্য পছন্দ</label>
+                        <textarea x-model="profile.partnerPreferences.otherPreferences" rows="4"
+                                  class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                  placeholder="আপনার জীবনসঙ্গী সম্পর্কে অন্যান্য পছন্দ বা আশা লিখুন..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. অন্যান্য তথ্য (Additional Information) -->
+            <div class="bg-white rounded-lg shadow-sm section-card">
+                <div class="p-6 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <i data-lucide="info" class="w-5 h-5 mr-2 text-green-600"></i>
+                        অন্যান্য তথ্য
+                    </h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ভ্রমণের অভিজ্ঞতা</label>
+                        <select x-model="profile.additionalInfo.travelExperience"
+                                class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="">নির্বাচন করুন</option>
+                            <option value="none">নেই</option>
+                            <option value="within_country">শুধু দেশের মধ্যে</option>
+                            <option value="few_countries">কয়েকটি দেশ</option>
+                            <option value="many_countries">অনেক দেশে</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">শখ ও আগ্রহ</label>
+                        <textarea x-model="profile.additionalInfo.hobbies" rows="3"
+                                  class="form-input w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                  placeholder="আপনার শখ ও আগ্রহ লিখুন..."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">খাবারের পছন্দ</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.foodPreferences" value="bengali" class="rounded text-green-600">
+                                <span class="text-sm">বাঙালি</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.foodPreferences" value="chinese" class="rounded text-green-600">
+                                <span class="text-sm">চাইনিজ</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.foodPreferences" value="indian" class="rounded text-green-600">
+                                <span class="text-sm">ইন্ডিয়ান</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.foodPreferences" value="thai" class="rounded text-green-600">
+                                <span class="text-sm">থাই</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.foodPreferences" value="italian" class="rounded text-green-600">
+                                <span class="text-sm">ইতালিয়ান</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.foodPreferences" value="vegetarian" class="rounded text-green-600">
+                                <span class="text-sm">সবজি</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">অভ্যাস</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.habits.smoking" class="rounded text-green-600">
+                                <span class="text-sm">ধূমপান করে</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" x-model="profile.additionalInfo.habits.drinking" class="rounded text-green-600">
+                                <span class="text-sm">মদ্যপান করে</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="bg-white rounded-lg shadow-sm p-6 flex justify-center">
+                <button type="submit" class="px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    <span>সকল তথ্য সংরক্ষণ করুন</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Success Modal -->
+    <div x-show="showSuccessModal" x-transition.opacity
+         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div x-show="showSuccessModal" x-transition
+             class="bg-white rounded-lg p-6 max-w-sm mx-4">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="check-circle" class="w-8 h-8 text-green-600"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">সফলভাবে সংরক্ষিত হয়েছে!</h3>
+                <p class="text-gray-600 mb-4">আপনার প্রোফাইল সফলভাবে আপডেট হয়েছে।</p>
+                <button @click="showSuccessModal = false"
+                        class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                    ঠিক আছে
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lucide Icons Script -->
+    <script src="/node_modules/lucide/dist/umd/lucide.js"></script>
+    <script>
+        // Optimized Lucide Icons initialization
+        let iconUpdateTimeout;
+        const updateIcons = () => {
+            clearTimeout(iconUpdateTimeout);
+            iconUpdateTimeout = setTimeout(() => {
+                lucide.createIcons();
+            }, 100);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+        document.addEventListener('alpine:initialized', updateIcons);
+
+        const observer = new MutationObserver((mutations) => {
+            let shouldUpdate = false;
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                    mutation.addedNodes.forEach((node) => {
+                        if (node.nodeType === Node.ELEMENT_NODE &&
+                            (node.hasAttribute('x-data') || node.querySelector('[data-lucide]'))) {
+                            shouldUpdate = true;
+                        }
+                    });
+                }
+            });
+            if (shouldUpdate) updateIcons();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: false,
+            attributeOldValue: false,
+            characterData: false
+        });
+
+        function profileApp() {
+            return {
+                showSuccessModal: false,
+                completionPercentage: 65,
+                profile: {
+                    // Personal Information
+                    fullName: '',
+                    age: '',
+                    gender: '',
+                    height: '',
+                    weight: '',
+                    complexion: '',
+                    bodyType: '',
+                    bloodGroup: '',
+                    disability: 'no',
+                    aboutMe: '',
+
+                    // Photos
+                    photos: [],
+
+                    // Education
+                    education: {
+                        educationLevel: '',
+                        subject: '',
+                        institution: '',
+                        passingYear: ''
+                    },
+
+                    // Career
+                    career: {
+                        occupation: '',
+                        company: '',
+                        income: '',
+                        workplace: ''
+                    },
+
+                    // Family
+                    family: {
+                        fatherName: '',
+                        motherName: '',
+                        fatherOccupation: '',
+                        motherOccupation: '',
+                        brothers: { married: 0, unmarried: 0 },
+                        sisters: { married: 0, unmarried: 0 },
+                        familyType: '',
+                        familyStatus: '',
+                        religiousValue: '',
+                        aboutFamily: ''
+                    },
+
+                    // Address
+                    address: {
+                        currentAddress: '',
+                        permanentAddress: '',
+                        division: '',
+                        district: '',
+                        thana: '',
+                        postOffice: '',
+                        postalCode: '',
+                        sameAsCurrent: false
+                    },
+
+                    // Contact
+                    contact: {
+                        mobile: '',
+                        alternativeMobile: '',
+                        email: '',
+                        preferredContact: '',
+                        preferredTime: ''
+                    },
+
+                    // Partner Preferences
+                    partnerPreferences: {
+                        minAge: '',
+                        maxAge: '',
+                        minHeight: '',
+                        maxHeight: '',
+                        maritalStatus: '',
+                        education: '',
+                        occupation: '',
+                        familyType: '',
+                        residence: '',
+                        otherPreferences: ''
+                    },
+
+                    // Additional Info
+                    additionalInfo: {
+                        travelExperience: '',
+                        hobbies: '',
+                        foodPreferences: [],
+                        habits: {
+                            smoking: false,
+                            drinking: false
+                        }
+                    }
+                },
+
+                init() {
+                    this.calculateCompletion();
+                    // Watch for changes to update completion percentage
+                    this.$watch('profile', () => this.calculateCompletion());
+                },
+
+                calculateCompletion() {
+                    let completed = 0;
+                    let total = 0;
+
+                    // Count all required fields
+                    const fields = [
+                        'fullName', 'age', 'gender', 'height', 'weight', 'complexion', 'bodyType'
+                    ];
+
+                    fields.forEach(field => {
+                        total++;
+                        if (this.profile[field]) completed++;
+                    });
+
+                    // Education completion
+                    if (this.profile.education.educationLevel) completed++;
+                    total++;
+
+                    // Career completion
+                    if (this.profile.career.occupation) completed++;
+                    total++;
+
+                    // Contact completion
+                    if (this.profile.contact.mobile) completed++;
+                    total++;
+
+                    // Address completion
+                    if (this.profile.address.division && this.profile.address.currentAddress) {
+                        completed += 2;
+                    }
+                    total += 2;
+
+                    this.completionPercentage = Math.round((completed / total) * 100);
+                },
+
+                handlePhotoUpload(event) {
+                    const files = event.target.files;
+                    const maxPhotos = 6;
+                    const currentPhotos = this.profile.photos.length;
+
+                    if (currentPhotos >= maxPhotos) {
+                        alert('সর্বোচ্চ ৬টি ছবি আপলোড করা যাবে।');
+                        return;
+                    }
+
+                    for (let i = 0; i < Math.min(files.length, maxPhotos - currentPhotos); i++) {
+                        const file = files[i];
+                        const reader = new FileReader();
+
+                        reader.onload = (e) => {
+                            this.profile.photos.push({
+                                url: e.target.result,
+                                isPrimary: this.profile.photos.length === 0
+                            });
+                            this.calculateCompletion();
+                        };
+
+                        reader.readAsDataURL(file);
+                    }
+                },
+
+                removePhoto(index) {
+                    if (this.profile.photos[index].isPrimary && this.profile.photos.length > 1) {
+                        this.profile.photos[0].isPrimary = true;
+                    }
+                    this.profile.photos.splice(index, 1);
+                    this.calculateCompletion();
+                },
+
+                setPrimaryPhoto(index) {
+                    this.profile.photos.forEach((photo, i) => {
+                        photo.isPrimary = i === index;
+                    });
+                },
+
+                saveProfile() {
+                    // Validate required fields
+                    if (!this.profile.fullName || !this.profile.age || !this.profile.gender) {
+                        alert('অনুগ্রহ করে প্রয়োজনীয় তথ্য পূরণ করুন।');
+                        return;
+                    }
+
+                    // Simulate saving
+                    console.log('Saving profile:', this.profile);
+
+                    // Show success modal
+                    this.showSuccessModal = true;
+
+                    // Hide modal after 3 seconds
+                    setTimeout(() => {
+                        this.showSuccessModal = false;
+                    }, 3000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

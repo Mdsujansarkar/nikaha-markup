@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অ্যাডমিন ড্যাশবোর্ড - অর্ধেকদীন</title>
+
+    <!-- Tailwind CSS (Local) -->
+    <link rel="stylesheet" href="/output.css">
+
+    <!-- Alpine.js (Local) -->
+    <script defer src="/node_modules/alpinejs/dist/cdn.min.js"></script>
+
+    <!-- Google Fonts for Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        .sidebar-item:hover {
+            background: linear-gradient(to right, #f0fdf4, #ffffff);
+        }
+        .status-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .table-row:hover {
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="adminDashboard()">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b sticky top-0 z-40">
+        <div class="px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <!-- Mobile Menu Button -->
+                <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">অ্যাড</span>
+                    </div>
+                    <span class="text-xl font-bold text-red-700">অ্যাডমিন</span>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center space-x-4">
+                <!-- Notifications -->
+                <button class="relative text-gray-600 hover:text-red-600">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                    <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">5</span>
+                </button>
+
+                <!-- Admin Profile -->
+                <div class="flex items-center space-x-2 cursor-pointer" @click="profileDropdownOpen = !profileDropdownOpen">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23dc2626'/%3E%3Ccircle cx='20' cy='15' r='6' fill='white'/%3E%3Cpath d='M10 32c0-6 5-10 10-10s10 4 10 10' fill='white'/%3E%3C/svg%3E" alt="Admin" class="w-8 h-8 rounded-full">
+                    <div class="hidden md:block">
+                        <p class="text-sm font-medium">অ্যাডমিন</p>
+                        <p class="text-xs text-gray-500">সুপার অ্যাডমিন</p>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                </div>
+
+                <!-- Profile Dropdown -->
+                <div x-show="profileDropdownOpen"
+                     x-transition
+                     @click.away="profileDropdownOpen = false"
+                     class="absolute top-16 right-4 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                    <a href="#" class="block px-4 py-2 hover:bg-gray-50 text-sm">সেটিংস</a>
+                    <a href="#" class="block px-4 py-2 hover:bg-gray-50 text-sm">প্রোফাইল</a>
+                    <hr class="my-2">
+                    <a href="index.html" class="block px-4 py-2 hover:bg-gray-50 text-sm text-blue-600">মূল সাইটে যান</a>
+                    <hr class="my-2">
+                    <a href="#" class="block px-4 py-2 hover:bg-gray-50 text-sm text-red-600">লগআউট</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <div class="flex h-screen pt-14">
+
+        <!-- Left Sidebar -->
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+                class="fixed lg:relative lg:translate-x-0 z-30 w-64 bg-white border-r h-full overflow-y-auto transition-transform duration-300">
+
+            <nav class="p-4 space-y-1">
+                <!-- Dashboard -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-red-600 bg-red-50">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">ড্যাশবোর্ড</span>
+                </a>
+
+                <!-- Users -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>ইউজার ম্যানেজমেন্ট</span>
+                    <span class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">2,847</span>
+                </a>
+
+                <!-- Profiles -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                    <span>প্রোফাইল যাচাই</span>
+                    <span class="ml-auto bg-orange-500 text-white text-xs px-2 py-1 rounded-full">23</span>
+                </a>
+
+                <!-- Reports -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="flag" class="w-5 h-5"></i>
+                    <span>রিপোর্ট</span>
+                    <span class="ml-auto bg-yellow-500 text-white text-xs px-2 py-1 rounded-full">7</span>
+                </a>
+
+                <!-- Payments -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                    <span>পেমেন্ট</span>
+                </a>
+
+                <!-- Messages -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>বার্তা</span>
+                    <span class="ml-auto bg-blue-500 text-white text-xs px-2 py-1 rounded-full">145</span>
+                </a>
+
+                <!-- Analytics -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="bar-chart" class="w-5 h-5"></i>
+                    <span>বিশ্লেষণ</span>
+                </a>
+
+                <!-- Settings -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span>সেটিংস</span>
+                </a>
+
+                <!-- Logs -->
+                <a href="#" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-red-600">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span>লগ ফাইল</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <div class="p-4 lg:p-6">
+                <!-- Welcome Section -->
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800">অ্যাডমিন ড্যাশবোর্ড</h1>
+                    <p class="text-gray-600">সিস্টেম পরিচালনা এবং ইউজার ম্যানেজমেন্ট</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-lg p-6 custom-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">মোট ইউজার</p>
+                                <p class="text-3xl font-bold text-gray-800">2,847</p>
+                                <p class="text-xs text-green-600">+১২% এই মাসে</p>
+                            </div>
+                            <i data-lucide="users" class="w-12 h-12 text-blue-500 opacity-20"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-6 custom-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">সক্রিয় ইউজার</p>
+                                <p class="text-3xl font-bold text-gray-800">1,234</p>
+                                <p class="text-xs text-blue-600">৪৩% সক্রিয়</p>
+                            </div>
+                            <i data-lucide="user-check" class="w-12 h-12 text-green-500 opacity-20"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-6 custom-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">সাসপেন্ড ইউজার</p>
+                                <p class="text-3xl font-bold text-gray-800">47</p>
+                                <p class="text-xs text-red-600">+৫ আজকে</p>
+                            </div>
+                            <i data-lucide="user-x" class="w-12 h-12 text-red-500 opacity-20"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-6 custom-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">মাসিক আয়</p>
+                                <p class="text-3xl font-bold text-gray-800">৳1.2M</p>
+                                <p class="text-xs text-green-600">+৮% আগের মাস</p>
+                            </div>
+                            <i data-lucide="trending-up" class="w-12 h-12 text-purple-500 opacity-20"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management Section -->
+                <div class="bg-white rounded-lg custom-shadow">
+                    <div class="p-6 border-b">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center space-y-4 md:space-y-0">
+                            <h2 class="text-xl font-semibold text-gray-800">ইউজার ম্যানেজমেন্ট</h2>
+
+                            <!-- Search and Filter -->
+                            <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+                                <div class="relative">
+                                    <input
+                                        type="text"
+                                        x-model="searchTerm"
+                                        @input="filterUsers"
+                                        placeholder="ইউজার খুঁজুন..."
+                                        class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                                    >
+                                    <i data-lucide="search" class="w-5 h-5 absolute left-3 top-2.5 text-gray-400"></i>
+                                </div>
+
+                                <select x-model="statusFilter" @change="filterUsers"
+                                        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+                                    <option value="all">সব স্ট্যাটাস</option>
+                                    <option value="active">সক্রিয়</option>
+                                    <option value="suspended">সাসপেন্ড</option>
+                                    <option value="pending">অপেক্ষমাণ</option>
+                                </select>
+
+                                <select x-model="planFilter" @change="filterUsers"
+                                        class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+                                    <option value="all">সব প্ল্যান</option>
+                                    <option value="free">ফ্রি</option>
+                                    <option value="premium">প্রিমিয়াম</option>
+                                    <option value="vip">VIP</option>
+                                </select>
+
+                                <button @click="refreshData" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        <input type="checkbox" @change="toggleSelectAll" class="rounded text-red-600">
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ইউজার</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">যোগাযোগ</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">প্ল্যান</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">স্ট্যাটাস</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">যোগদান</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <template x-for="user in filteredUsers" :key="user.id">
+                                    <tr class="table-row">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <input type="checkbox" :value="user.id" x-model="selectedUsers" class="rounded text-red-600">
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <img :src="user.photo" alt="" class="w-10 h-10 rounded-full">
+                                                <div class="ml-3">
+                                                    <p class="text-sm font-medium text-gray-900" x-text="user.name"></p>
+                                                    <p class="text-xs text-gray-500" x-text="'ID: ' + user.id"></p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm">
+                                                <p class="text-gray-900" x-text="user.email"></p>
+                                                <p class="text-gray-500" x-text="user.phone"></p>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full"
+                                                  :class="user.plan === 'premium' ? 'bg-purple-100 text-purple-800' :
+                                                         user.plan === 'vip' ? 'bg-yellow-100 text-yellow-800' :
+                                                         'bg-gray-100 text-gray-800'"
+                                                  x-text="user.plan.toUpperCase()"></span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="px-2 py-1 text-xs rounded-full status-badge"
+                                                  :class="user.status === 'active' ? 'bg-green-100 text-green-800' :
+                                                         user.status === 'suspended' ? 'bg-red-100 text-red-800' :
+                                                         'bg-yellow-100 text-yellow-800'"
+                                                  x-text="user.status === 'active' ? 'সক্রিয়' :
+                                                         user.status === 'suspended' ? 'সাসপেন্ড' : 'অপেক্ষমাণ'"></span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="user.joinDate"></td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                            <div class="flex space-x-2">
+                                                <button @click="viewUser(user)" class="text-blue-600 hover:text-blue-900" title="দেখুন">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                </button>
+                                                <button @click="editUser(user)" class="text-green-600 hover:text-green-900" title="এডিট করুন">
+                                                    <i data-lucide="edit" class="w-4 h-4"></i>
+                                                </button>
+                                                <button x-show="user.status === 'active'"
+                                                        @click="suspendUser(user)"
+                                                        class="text-orange-600 hover:text-orange-900" title="সাসপেন্ড করুন">
+                                                    <i data-lucide="user-x" class="w-4 h-4"></i>
+                                                </button>
+                                                <button x-show="user.status === 'suspended'"
+                                                        @click="activateUser(user)"
+                                                        class="text-green-600 hover:text-green-900" title="সক্রিয় করুন">
+                                                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                                                </button>
+                                                <button @click="deleteUser(user)" class="text-red-600 hover:text-red-900" title="ডিলেট করুন">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="px-6 py-4 border-t flex justify-between items-center">
+                        <div class="text-sm text-gray-700">
+                            <span x-text="`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, filteredUsers.length)} এর ${filteredUsers.length}`"></span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button @click="previousPage" :disabled="currentPage === 1"
+                                    class="px-3 py-1 border rounded-lg hover:bg-gray-50 disabled:opacity-50">
+                                আগে
+                            </button>
+                            <template x-for="page in totalPages" :key="page">
+                                <button @click="currentPage = page"
+                                        :class="currentPage === page ? 'bg-red-500 text-white' : 'border hover:bg-gray-50'"
+                                        class="px-3 py-1 rounded-lg"
+                                        x-text="page"></button>
+                            </template>
+                            <button @click="nextPage" :disabled="currentPage === totalPages"
+                                    class="px-3 py-1 border rounded-lg hover:bg-gray-50 disabled:opacity-50">
+                                    পরে
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Panel -->
+                <div class="mt-6 bg-white rounded-lg p-6 custom-shadow">
+                    <h3 class="text-lg font-semibold mb-4">কুইক অ্যাকশন</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 border rounded-lg">
+                            <h4 class="font-medium mb-2 text-red-600">বাল্ক অ্যাকশন</h4>
+                            <p class="text-sm text-gray-600 mb-3" x-text="`${selectedUsers.length} ইউজার নির্বাচিত`"></p>
+                            <div class="space-y-2">
+                                <button @click="bulkSuspend" :disabled="selectedUsers.length === 0"
+                                        class="w-full px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 text-sm">
+                                    সাসপেন্ড করুন
+                                </button>
+                                <button @click="bulkActivate" :disabled="selectedUsers.length === 0"
+                                        class="w-full px-3 py-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50 text-sm">
+                                    সক্রিয় করুন
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border rounded-lg">
+                            <h4 class="font-medium mb-2 text-blue-600">ইমেল নোটিফিকেশন</h4>
+                            <p class="text-sm text-gray-600 mb-3">ইউজারদের ইমেল পাঠান</p>
+                            <div class="space-y-2">
+                                <input type="text" placeholder="বিষয়"
+                                       class="w-full px-3 py-2 border rounded text-sm">
+                                <button class="w-full px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm">
+                                    ইমেল পাঠান
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border rounded-lg">
+                            <h4 class="font-medium mb-2 text-purple-600">সিস্টেম মেইন্টেন্যান্স</h4>
+                            <p class="text-sm text-gray-600 mb-3">সিস্টেম সেটিংস</p>
+                            <div class="space-y-2">
+                                <button class="w-full px-3 py-2 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm">
+                                    ডাটাবেস ব্যাকআপ
+                                </button>
+                                <button class="w-full px-3 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 text-sm">
+                                    সিস্টেম লগ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar - Recent Activities -->
+        <aside class="hidden xl:block w-80 bg-white border-l h-full overflow-y-auto">
+            <div class="p-4 space-y-6">
+                <!-- Recent Activities -->
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">সাম্প্রতিক কার্যকলাপ</h3>
+                    <div class="space-y-3">
+                        <template x-for="activity in recentActivities" :key="activity.id">
+                            <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center"
+                                         :class="activity.type === 'suspend' ? 'bg-red-100' :
+                                                activity.type === 'register' ? 'bg-green-100' :
+                                                activity.type === 'payment' ? 'bg-blue-100' : 'bg-yellow-100'">
+                                        <i :data-lucide="activity.type === 'suspend' ? 'user-x' :
+                                                      activity.type === 'register' ? 'user-plus' :
+                                                      activity.type === 'payment' ? 'credit-card' : 'flag'"
+                                           class="w-4 h-4"
+                                           :class="activity.type === 'suspend' ? 'text-red-600' :
+                                                  activity.type === 'register' ? 'text-green-600' :
+                                                  activity.type === 'payment' ? 'text-blue-600' : 'text-yellow-600'"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-800" x-text="activity.description"></p>
+                                    <p class="text-xs text-gray-500" x-text="activity.time"></p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">সিস্টেম স্ট্যাটাস</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">সার্ভার আপটাইম</span>
+                            <span class="text-sm font-medium text-green-600">৯৯.৯%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">CPU ব্যবহার</span>
+                            <span class="text-sm font-medium text-yellow-600">৪৫%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">মেমরি ব্যবহার</span>
+                            <span class="text-sm font-medium text-blue-600">৬২%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">ডাটাবেস সাইজ</span>
+                            <span class="text-sm font-medium text-purple-600">২.৪ GB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts -->
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">সতর্কতা</h3>
+                    <div class="space-y-2">
+                        <div class="p-3 bg-red-50 border border-red-200 rounded-lg">
+                            <p class="text-sm text-red-800">
+                                <i data-lucide="alert-circle" class="w-4 h-4 inline mr-1"></i>
+                                ২৩টি প্রোফাইল যাচাইয়ের অপেক্ষায়
+                            </p>
+                        </div>
+                        <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                            <p class="text-sm text-yellow-800">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 inline mr-1"></i>
+                                সার্ভার স্পেস কম
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Overlay for mobile sidebar -->
+    <div x-show="sidebarOpen"
+         x-transition.opacity
+         @click="sidebarOpen = false"
+         class="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden">
+    </div>
+
+    <!-- Modals -->
+    <!-- User Details Modal -->
+    <div x-show="showUserModal" x-transition.opacity
+         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div x-show="showUserModal" x-transition
+             class="bg-white rounded-lg p-6 max-w-md mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">ইউজার বিস্তারিত</h3>
+                <button @click="showUserModal = false" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div x-show="selectedUser">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4">
+                        <img :src="selectedUser?.photo" alt="" class="w-20 h-20 rounded-full">
+                        <div>
+                            <h4 class="text-lg font-medium" x-text="selectedUser?.name"></h4>
+                            <p class="text-gray-600" x-text="'ID: ' + selectedUser?.id"></p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm text-gray-500">ইমেইল</p>
+                            <p class="text-sm" x-text="selectedUser?.email"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">ফোন</p>
+                            <p class="text-sm" x-text="selectedUser?.phone"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">প্ল্যান</p>
+                            <p class="text-sm" x-text="selectedUser?.plan"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">স্ট্যাটাস</p>
+                            <p class="text-sm" x-text="selectedUser?.status"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">যোগদান</p>
+                            <p class="text-sm" x-text="selectedUser?.joinDate"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">শেষ লগইন</p>
+                            <p class="text-sm" x-text="selectedUser?.lastLogin"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Suspend Modal -->
+    <div x-show="showSuspendModal" x-transition.opacity
+         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div x-show="showSuspendModal" x-transition
+             class="bg-white rounded-lg p-6 max-w-sm mx-4">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="user-x" class="w-8 h-8 text-red-600"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">ইউজার সাসপেন্ড করুন</h3>
+                <p class="text-gray-600 mb-4" x-text="`${userToSuspend?.name} কে সাসপেন্ড করতে চান?`"></p>
+                <div class="flex space-x-3">
+                    <button @click="showSuspendModal = false"
+                            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        বাতিল
+                    </button>
+                    <button @click="confirmSuspend"
+                            class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                        সাসপেন্ড করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div x-show="showToast" x-transition.opacity
+         class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        <div class="flex items-center space-x-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span x-text="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- Lucide Icons Script -->
+    <script src="/node_modules/lucide/dist/umd/lucide.js"></script>
+    <script>
+        // Optimized Lucide Icons initialization
+        let iconUpdateTimeout;
+        const updateIcons = () => {
+            clearTimeout(iconUpdateTimeout);
+            iconUpdateTimeout = setTimeout(() => {
+                lucide.createIcons();
+            }, 100);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+        document.addEventListener('alpine:initialized', updateIcons);
+
+        const observer = new MutationObserver((mutations) => {
+            let shouldUpdate = false;
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                    mutation.addedNodes.forEach((node) => {
+                        if (node.nodeType === Node.ELEMENT_NODE &&
+                            (node.hasAttribute('x-data') || node.querySelector('[data-lucide]'))) {
+                            shouldUpdate = true;
+                        }
+                    });
+                }
+            });
+            if (shouldUpdate) updateIcons();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: false,
+            attributeOldValue: false,
+            characterData: false
+        });
+
+        function adminDashboard() {
+            return {
+                sidebarOpen: false,
+                profileDropdownOpen: false,
+                searchTerm: '',
+                statusFilter: 'all',
+                planFilter: 'all',
+                selectedUsers: [],
+                currentPage: 1,
+                itemsPerPage: 10,
+                showUserModal: false,
+                showSuspendModal: false,
+                selectedUser: null,
+                userToSuspend: null,
+                showToast: false,
+                toastMessage: '',
+
+                users: [
+                    {
+                        id: 1001,
+                        name: 'আয়েশা সিদ্দিকা',
+                        email: 'ayesha@example.com',
+                        phone: '+৮৮০ ১৭১২ ৩৪৫ ৬৭৮',
+                        photo: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\' fill=\'%23fce7f3\'/%3E%3Ccircle cx=\'20\' cy=\'15\' r=\'6\' fill=\'%23f472b6\'/%3E%3Cpath d=\'M10 32c0-6 5-10 10-10s10 4 10 10\' fill=\'%23f472b6\'/%3E%3C/svg%3E',
+                        plan: 'premium',
+                        status: 'active',
+                        joinDate: '১ জানুয়ারি, ২০২৪',
+                        lastLogin: '২ ঘন্টা আগে'
+                    },
+                    {
+                        id: 1002,
+                        name: 'মোঃ রহিম উদ্দিন',
+                        email: 'rahim@example.com',
+                        phone: '+৮৮০ ১৮১২ ৩৪৫ ৬৭৮',
+                        photo: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\' fill=\'%23e0f2fe\'/%3E%3Ccircle cx=\'20\' cy=\'15\' r=\'6\' fill=\'%233b82f6\'/%3E%3Cpath d=\'M10 32c0-6 5-10 10-10s10 4 10 10\' fill=\'%233b82f6\'/%3E%3C/svg%3E',
+                        plan: 'free',
+                        status: 'active',
+                        joinDate: '৫ ফেব্রুয়ারি, ২০২৪',
+                        lastLogin: '১ দিন আগে'
+                    },
+                    {
+                        id: 1003,
+                        name: 'ফাতেমা আক্তার',
+                        email: 'fatema@example.com',
+                        phone: '+৮৮০ ১৯১২ ৩৪৫ ৬৭৮',
+                        photo: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\' fill=\'%23f0fdf4\'/%3E%3Ccircle cx=\'20\' cy=\'15\' r=\'6\' fill=\'%2322c55e\'/%3E%3Cpath d=\'M10 32c0-6 5-10 10-10s10 4 10 10\' fill=\'%2322c55e\'/%3E%3C/svg%3E',
+                        plan: 'vip',
+                        status: 'suspended',
+                        joinDate: '১৫ জানুয়ারি, ২০২৪',
+                        lastLogin: '৫ দিন আগে'
+                    },
+                    {
+                        id: 1004,
+                        name: 'আব্দুল করিম',
+                        email: 'karim@example.com',
+                        phone: '+৮৮০ ১৬১২ ৩৪৫ ৬৭৮',
+                        photo: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\' fill=\'%23fef3c7\'/%3E%3Ccircle cx=\'20\' cy=\'15\' r=\'6\' fill=\'%23f59e0b\'/%3E%3Cpath d=\'M10 32c0-6 5-10 10-10s10 4 10 10\' fill=\'%23f59e0b\'/%3E%3C/svg%3E',
+                        plan: 'premium',
+                        status: 'pending',
+                        joinDate: '২০ ফেব্রুয়ারি, ২০২৪',
+                        lastLogin: 'কখনো না'
+                    }
+                ],
+
+                recentActivities: [
+                    {
+                        id: 1,
+                        type: 'suspend',
+                        description: 'ফাতেমা আক্তার (ID: 1003) সাসপেন্ড করা হয়েছে',
+                        time: '১০ মিনিট আগে'
+                    },
+                    {
+                        id: 2,
+                        type: 'register',
+                        description: 'নতুন ইউজার রেজিস্টার করেছেন',
+                        time: '৩০ মিনিট আগে'
+                    },
+                    {
+                        id: 3,
+                        type: 'payment',
+                        description: 'আয়েশা সিদ্দিকা প্রিমিয়াম প্ল্যান নিয়েছেন',
+                        time: '১ ঘন্টা আগে'
+                    },
+                    {
+                        id: 4,
+                        type: 'report',
+                        description: '২টি নতুন রিপোর্ট এসেছে',
+                        time: '২ ঘন্টা আগে'
+                    }
+                ],
+
+                get filteredUsers() {
+                    let filtered = this.users;
+
+                    // Filter by search term
+                    if (this.searchTerm) {
+                        filtered = filtered.filter(user =>
+                            user.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+                            user.email.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+                            user.id.toString().includes(this.searchTerm)
+                        );
+                    }
+
+                    // Filter by status
+                    if (this.statusFilter !== 'all') {
+                        filtered = filtered.filter(user => user.status === this.statusFilter);
+                    }
+
+                    // Filter by plan
+                    if (this.planFilter !== 'all') {
+                        filtered = filtered.filter(user => user.plan === this.planFilter);
+                    }
+
+                    return filtered;
+                },
+
+                get totalPages() {
+                    return Math.ceil(this.filteredUsers.length / this.itemsPerPage);
+                },
+
+                get paginatedUsers() {
+                    const start = (this.currentPage - 1) * this.itemsPerPage;
+                    const end = start + this.itemsPerPage;
+                    return this.filteredUsers.slice(start, end);
+                },
+
+                filterUsers() {
+                    this.currentPage = 1;
+                },
+
+                toggleSelectAll() {
+                    if (this.selectedUsers.length === this.paginatedUsers.length) {
+                        this.selectedUsers = [];
+                    } else {
+                        this.selectedUsers = this.paginatedUsers.map(user => user.id);
+                    }
+                },
+
+                previousPage() {
+                    if (this.currentPage > 1) {
+                        this.currentPage--;
+                    }
+                },
+
+                nextPage() {
+                    if (this.currentPage < this.totalPages) {
+                        this.currentPage++;
+                    }
+                },
+
+                viewUser(user) {
+                    this.selectedUser = user;
+                    this.showUserModal = true;
+                },
+
+                editUser(user) {
+                    this.showNotification('এডিট ফাংশন শীঘ্রই আসছে');
+                },
+
+                suspendUser(user) {
+                    this.userToSuspend = user;
+                    this.showSuspendModal = true;
+                },
+
+                confirmSuspend() {
+                    if (this.userToSuspend) {
+                        const userIndex = this.users.findIndex(u => u.id === this.userToSuspend.id);
+                        if (userIndex !== -1) {
+                            this.users[userIndex].status = 'suspended';
+                            this.showNotification(`${this.userToSuspend.name} সফলভাবে সাসপেন্ড করা হয়েছে`);
+                        }
+                    }
+                    this.showSuspendModal = false;
+                    this.userToSuspend = null;
+                },
+
+                activateUser(user) {
+                    const userIndex = this.users.findIndex(u => u.id === user.id);
+                    if (userIndex !== -1) {
+                        this.users[userIndex].status = 'active';
+                        this.showNotification(`${user.name} সফলভাবে সক্রিয় করা হয়েছে`);
+                    }
+                },
+
+                deleteUser(user) {
+                    if (confirm(`আপনি কি ${user.name} কে ডিলেট করতে চান?`)) {
+                        const userIndex = this.users.findIndex(u => u.id === user.id);
+                        if (userIndex !== -1) {
+                            this.users.splice(userIndex, 1);
+                            this.showNotification(`${user.name} সফলভাবে ডিলেট করা হয়েছে`);
+                        }
+                    }
+                },
+
+                bulkSuspend() {
+                    if (this.selectedUsers.length === 0) {
+                        this.showNotification('কোনো ইউজার নির্বাচিত নেই');
+                        return;
+                    }
+
+                    if (confirm(`${this.selectedUsers.length} জন ইউজারকে সাসপেন্ড করতে চান?`)) {
+                        this.users.forEach(user => {
+                            if (this.selectedUsers.includes(user.id)) {
+                                user.status = 'suspended';
+                            }
+                        });
+                        this.selectedUsers = [];
+                        this.showNotification('নির্বাচিত ইউজারগুলো সফলভাবে সাসপেন্ড করা হয়েছে');
+                    }
+                },
+
+                bulkActivate() {
+                    if (this.selectedUsers.length === 0) {
+                        this.showNotification('কোনো ইউজার নির্বাচিত নেই');
+                        return;
+                    }
+
+                    this.users.forEach(user => {
+                        if (this.selectedUsers.includes(user.id)) {
+                            user.status = 'active';
+                        }
+                    });
+                    this.selectedUsers = [];
+                    this.showNotification('নির্বাচিত ইউজারগুলো সফলভাবে সক্রিয় করা হয়েছে');
+                },
+
+                refreshData() {
+                    this.showNotification('ডাটা রিফ্রেশ হচ্ছে...');
+                    // Simulate data refresh
+                    setTimeout(() => {
+                        this.showNotification('ডাটা সফলভাবে রিফ্রেশ হয়েছে');
+                    }, 1000);
+                },
+
+                showNotification(message) {
+                    this.toastMessage = message;
+                    this.showToast = true;
+                    setTimeout(() => {
+                        this.showToast = false;
+                    }, 3000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

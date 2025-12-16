@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অর্ধেকদীন - বাংলাদেশী ইসলামিক ম্যাট্রিমনি</title>
+
+    <!-- Tailwind CSS (Local) -->
+    <link rel="stylesheet" href="/output.css">
+
+    <!-- Alpine.js (Vite Module) -->
+    <script defer src="/node_modules/alpinejs/dist/cdn.min.js"></script>
+
+    <!-- Google Fonts for Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        .custom-shadow {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="matrimonyApp()">
+
+    <!-- Header Navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">অ</span>
+                    </div>
+                    <span class="text-2xl font-bold text-green-700">অর্ধেকদীন</span>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-gray-700 hover:text-green-600 transition">হোম</a>
+                    <a href="#" class="text-gray-700 hover:text-green-600 transition">খুঁজুন</a>
+                    <a href="#" class="text-gray-700 hover:text-green-600 transition">প্রোফাইল</a>
+                    <a href="#" class="text-gray-700 hover:text-green-600 transition">প্রিমিয়াম</a>
+                    <a href="#" class="text-gray-700 hover:text-green-600 transition">যোগাযোগ</a>
+                </nav>
+
+                <!-- Login/Register Buttons -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button class="px-4 py-2 text-green-600 border border-green-600 rounded-lg hover:bg-green-50 transition">
+                        লগইন
+                    </button>
+                    <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                        রেজিস্টার
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-gray-700">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileMenuOpen" x-transition class="md:hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-4 space-y-3">
+                <a href="#" class="block text-gray-700 hover:text-green-600 py-2">হোম</a>
+                <a href="#" class="block text-gray-700 hover:text-green-600 py-2">খুঁজুন</a>
+                <a href="#" class="block text-gray-700 hover:text-green-600 py-2">প্রোফাইল</a>
+                <a href="#" class="block text-gray-700 hover:text-green-600 py-2">প্রিমিয়াম</a>
+                <a href="#" class="block text-gray-700 hover:text-green-600 py-2">যোগাযোগ</a>
+                <div class="flex space-x-3 pt-3">
+                    <button class="flex-1 px-4 py-2 text-green-600 border border-green-600 rounded-lg">
+                        লগইন
+                    </button>
+                    <button class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg">
+                        রেজিস্টার
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-green-600 to-blue-600 text-white py-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                    আপনার জীবনসঙ্গী খুঁজুন ইসলামিক পন্থায়
+                </h1>
+                <p class="text-xl mb-8 opacity-95">
+                    বিশ্বাসঘাতকতামুক্ত, নিরাপদ এবং বিশ্বস্ত ম্যাট্রিমনি প্ল্যাটফর্ম
+                </p>
+
+                <!-- Quick Search -->
+                <div class="bg-white rounded-lg p-6 text-gray-800">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">আমি খুঁজছি</label>
+                            <select x-model="searchData.lookingFor" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="bride">পাত্রী</option>
+                                <option value="groom">পাত্র</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">বয়স</label>
+                            <select x-model="searchData.age" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">সব বয়স</option>
+                                <option value="18-25">১৮-২৫ বছর</option>
+                                <option value="26-30">২৬-৩০ বছর</option>
+                                <option value="31-35">৩১-৩৫ বছর</option>
+                                <option value="36-40">৩৬-৪০ বছর</option>
+                                <option value="40+">৪০+ বছর</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">বিভাগ</label>
+                            <select x-model="searchData.division" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">সব বিভাগ</option>
+                                <option value="dhaka">ঢাকা</option>
+                                <option value="chattogram">চট্টগ্রাম</option>
+                                <option value="rajshahi">রাজশাহী</option>
+                                <option value="khulna">খুলনা</option>
+                                <option value="sylhet">সিলেট</option>
+                                <option value="barishal">বরিশাল</option>
+                                <option value="rangpur">রংপুর</option>
+                                <option value="mymensingh">ময়মনসিংহ</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button @click="performSearch" class="w-full px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                                খুঁজুন
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">আমাদের বৈশিষ্ট্যসমূহ</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-6 rounded-lg hover:shadow-lg transition">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shield" class="w-8 h-8 text-green-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">১০০% নিরাপদ</h3>
+                    <p class="text-gray-600">সম্পূর্ণ যাচাইকৃত প্রোফাইল এবং নিরাপদ যোগাযোগ ব্যবস্থা</p>
+                </div>
+                <div class="text-center p-6 rounded-lg hover:shadow-lg transition">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="users" class="w-8 h-8 text-blue-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">লক্ষাধিক সদস্য</h3>
+                    <p class="text-gray-600">বাংলাদেশ এবং বিশ্বজুড়ে লক্ষাধিক বিশ্বস্ত সদস্য</p>
+                </div>
+                <div class="text-center p-6 rounded-lg hover:shadow-lg transition">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="mosque" class="w-8 h-8 text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">ইসলামিক মূল্যবোধ</h3>
+                    <p class="text-gray-600">ইসলামিক শরিয়াহ মোতাবেক পরিষেবা প্রদান</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profiles Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">নতুন প্রোফাইল</h2>
+                <button class="text-green-600 hover:text-green-700 font-medium">
+                    সবগুলো দেখুন <i data-lucide="arrow-right" class="w-4 h-4 inline ml-1"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Profile Card 1 -->
+                <template x-for="profile in profiles" :key="profile.id">
+                    <div class="bg-white rounded-lg custom-shadow hover:shadow-lg transition">
+                        <div class="p-4">
+                            <div class="w-24 h-24 mx-auto mb-4 bg-gray-200 rounded-full flex items-center justify-center">
+                                <i data-lucide="user" class="w-12 h-12 text-gray-400"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-center mb-1" x-text="profile.name"></h3>
+                            <p class="text-gray-600 text-center text-sm mb-3" x-text="profile.details"></p>
+                            <div class="text-center space-y-1">
+                                <p class="text-sm text-gray-500">
+                                    <i data-lucide="cake" class="w-4 h-4 inline mr-1"></i>
+                                    <span x-text="profile.age"></span>
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    <i data-lucide="map-pin" class="w-4 h-4 inline mr-1"></i>
+                                    <span x-text="profile.location"></span>
+                                </p>
+                                <p class="text-sm text-gray-500">
+                                    <i data-lucide="briefcase" class="w-4 h-4 inline mr-1"></i>
+                                    <span x-text="profile.occupation"></span>
+                                </p>
+                            </div>
+                            <button class="w-full mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm">
+                                প্রোফাইল দেখুন
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-16 bg-gradient-to-r from-green-600 to-blue-600 text-white">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="text-4xl font-bold mb-2" x-text="stats.totalMembers">১,৫০,০০০+</div>
+                    <p class="opacity-90">মোট সদস্য</p>
+                </div>
+                <div>
+                    <div class="text-4xl font-bold mb-2" x-text="stats.successStories">৫,০০০+</div>
+                    <p class="opacity-90">বিবাহিত জুটি</p>
+                </div>
+                <div>
+                    <div class="text-4xl font-bold mb-2" x-text="stats.dailyActive">১০,০০০+</div>
+                    <p class="opacity-90">দৈনিক সক্রিয়</p>
+                </div>
+                <div>
+                    <div class="text-4xl font-bold mb-2" x-text="stats.verified">৯৮%</div>
+                    <p class="opacity-90">যাচাইকৃত প্রোফাইল</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold text-lg">অ</span>
+                        </div>
+                        <span class="text-2xl font-bold">অর্ধেকদীন</span>
+                    </div>
+                    <p class="text-gray-400">বাংলাদেশের বিশ্বস্ত ইসলামিক ম্যাট্রিমনি প্ল্যাটফর্ম</p>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">দ্রুত লিঙ্ক</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">আমাদের সম্পর্কে</a></li>
+                        <li><a href="#" class="hover:text-white transition">শর্তাবলী</a></li>
+                        <li><a href="#" class="hover:text-white transition">গোপনীয়তা নীতি</a></li>
+                        <li><a href="#" class="hover:text-white transition">যোগাযোগ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">পরিষেবা</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">প্রিমিয়াম সদস্যতা</a></li>
+                        <li><a href="#" class="hover:text-white transition">মোবাইল অ্যাপ</a></li>
+                        <li><a href="#" class="hover:text-white transition">সাফল্য গল্প</a></li>
+                        <li><a href="#" class="hover:text-white transition">সাহায্য কেন্দ্র</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">যোগাযোগ</h4>
+                    <div class="space-y-2 text-gray-400">
+                        <p><i data-lucide="phone" class="w-4 h-4 inline mr-2"></i> +৮৮০ ১৭১২ ৩৪৫ ৬৭৮</p>
+                        <p><i data-lucide="mail" class="w-4 h-4 inline mr-2"></i> info@ordhekdeen.com</p>
+                        <div class="flex space-x-3 mt-4">
+                            <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                                <i data-lucide="facebook" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                                <i data-lucide="youtube" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                                <i data-lucide="instagram" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; ২০২৪ অর্ধেকদীন. সর্বস্বত্ব সংরক্ষিত।</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lucide Icons Script -->
+    <script src="/node_modules/lucide/dist/umd/lucide.js"></script>
+    <script>
+        // Optimized Lucide Icons initialization
+        let iconUpdateTimeout;
+        const updateIcons = () => {
+            clearTimeout(iconUpdateTimeout);
+            iconUpdateTimeout = setTimeout(() => {
+                lucide.createIcons();
+            }, 100);
+        };
+
+        // Initialize once on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+        // Only update icons when Alpine.js initializes (not on every change)
+        document.addEventListener('alpine:initialized', updateIcons);
+
+        // Watch only for specific attribute changes, not entire subtree
+        const observer = new MutationObserver((mutations) => {
+            let shouldUpdate = false;
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                    mutation.addedNodes.forEach((node) => {
+                        if (node.nodeType === Node.ELEMENT_NODE &&
+                            (node.hasAttribute('x-data') || node.querySelector('[data-lucide]'))) {
+                            shouldUpdate = true;
+                        }
+                    });
+                }
+            });
+            if (shouldUpdate) updateIcons();
+        });
+
+        // Observe only body with minimal configuration
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: false,
+            attributeOldValue: false,
+            characterData: false
+        });
+
+        function matrimonyApp() {
+            return {
+                mobileMenuOpen: false,
+                searchData: {
+                    lookingFor: 'bride',
+                    age: '',
+                    division: ''
+                },
+                stats: {
+                    totalMembers: '১,৫০,০০০+',
+                    successStories: '৫,০০০+',
+                    dailyActive: '১০,০০০+',
+                    verified: '৯৮%'
+                },
+                profiles: [
+                    {
+                        id: 1,
+                        name: 'ফাতেমা আক্তার',
+                        details: 'স্নাতকোত্তর, ঢাকা',
+                        age: '২৪ বছর',
+                        location: 'ঢাকা',
+                        occupation: 'শিক্ষক'
+                    },
+                    {
+                        id: 2,
+                        name: 'মোঃ রহিম উদ্দিন',
+                        details: 'প্রকৌশলী, চট্টগ্রাম',
+                        age: '২৮ বছর',
+                        location: 'চট্টগ্রাম',
+                        occupation: 'সফটওয়্যার ইঞ্জিনিয়ার'
+                    },
+                    {
+                        id: 3,
+                        name: 'আয়েশা সিদ্দিকা',
+                        details: 'চিকিৎসক, রাজশাহী',
+                        age: '২৬ বছর',
+                        location: 'রাজশাহী',
+                        occupation: 'মেডিকেল অফিসার'
+                    },
+                    {
+                        id: 4,
+                        name: 'আব্দুল করিম',
+                        details: 'ব্যবসায়ী, সিলেট',
+                        age: '৩০ বছর',
+                        location: 'সিলেট',
+                        occupation: 'ব্যবসায়ী'
+                    }
+                ],
+                performSearch() {
+                    // Simulate search functionality
+                    alert('খোঁজা হচ্ছে: ' + JSON.stringify(this.searchData, null, 2));
+                }
+            }
+        }
+    </script>
+</body>
+</html>
